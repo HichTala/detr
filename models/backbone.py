@@ -89,6 +89,10 @@ class Backbone(BackboneBase):
         backbone = getattr(torchvision.models, name)(
             replace_stride_with_dilation=[False, False, dilation],
             pretrained=is_main_process(), norm_layer=FrozenBatchNorm2d)
+        state_dict = torch.load("resnet50_epoch_19.pth", weights_only=True)
+        state_dict.pop('fc.weight')
+        state_dict.pop('fc.bias')
+        backbone.load_state_dict(state_dict, strict=False)
         num_channels = 512 if name in ('resnet18', 'resnet34') else 2048
         super().__init__(backbone, train_backbone, num_channels, return_interm_layers)
 

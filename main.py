@@ -215,10 +215,16 @@ def main(args):
             model, criterion, postprocessors, data_loader_val, base_ds, device, args.output_dir
         )
 
-        log_stats = {**{f'train_{k}': v for k, v in train_stats.items()},
-                     **{f'test_{k}': v for k, v in test_stats.items()},
-                     'epoch': epoch,
-                     'n_parameters': n_parameters}
+        coco_eval_metrics = ['map', 'map_50', 'map_75', 'map_small', 'map_medium', 'map_large',
+                             'mar_1', 'mar_10', 'mar_100', 'mar_small', 'mar_medium', 'mar_large']
+        log_stats = {
+            **{f'train_{k}': v for k, v in train_stats.items()},
+            **{f'test_{k}': v for k, v in test_stats.items()},
+            **{coco_eval_metrics[v]: coco_evaluator.coco_eval['bbox'].stats[v]
+               for v in coco_evaluator.coco_eval['bbox'].stats},
+            'epoch': epoch,
+            'n_parameters': n_parameters
+        }
 
         if args.output_dir and utils.is_main_process():
             with (output_dir / "log.txt").open("a") as f:
